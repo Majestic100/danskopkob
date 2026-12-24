@@ -23,7 +23,7 @@ export function FinalCta() {
             Klar til at få mere for din bil?
           </h2>
           <p className="mt-4 text-lg text-white/70">
-            Indtast din nummerplade og få et uforpligtende tilbud inden for få
+            Indtast din nummerplade og få et uforpligtende tilbud inden for 24
             timer.
           </p>
         </div>

@@ -3,7 +3,7 @@ title: Hvad er din bil værd? Sådan finder du den rigtige pris i 2026
 description: Bilens værdi afhænger af mere end årgang og kilometertal. Her er de 7 faktorer, der afgør prisen, og sådan undgår du at sælge for billigt.
 date: 2026-07-14
 category: Priser
-image: https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1600&q=80
+image: /billeder/blog-pris.webp
 author: MinBilPris
 ---
 

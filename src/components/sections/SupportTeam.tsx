@@ -1,6 +1,7 @@
 import { Phone, Check, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DanishFlag } from "@/components/icons";
+import { COMPANY } from "@/data/company";
 
 interface Caller {
   name: string;
@@ -11,22 +12,22 @@ const CALLERS: Caller[] = [
   {
     name: "Sofie Hansen",
     photo:
-      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80",
+      "/billeder/personer/sofie.webp",
   },
   {
     name: "Thomas Lund",
     photo:
-      "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&q=80",
+      "/billeder/personer/thomas.webp",
   },
   {
     name: "Mikkel Berg",
     photo:
-      "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?auto=format&fit=crop&w=400&q=80",
+      "/billeder/personer/mikkel.webp",
   },
   {
     name: "Anne Pedersen",
     photo:
-      "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&q=80",
+      "/billeder/personer/anne.webp",
   },
 ];
 
@@ -131,14 +132,14 @@ export function SupportTeam() {
               </div>
 
               <a
-                href="tel:+4570605040"
+                href={COMPANY.phone.href}
                 className="btn-cta mt-6 flex items-center justify-center gap-2 rounded-xl bg-ink px-5 py-3.5 font-bold text-white"
               >
                 <Phone className="h-4 w-4" strokeWidth={2.2} />
-                70 60 50 40
+                {COMPANY.phone.display}
               </a>
               <p className="mt-2 text-center text-xs text-ink/50">
-                Hverdage 8–20 · weekend 10–16
+                {COMPANY.hours}
               </p>
 
               {/* Holdet af faste konsulenter */}

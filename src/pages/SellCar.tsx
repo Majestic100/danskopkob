@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   ChevronDown,
   ImagePlus,
+  Loader2,
   Phone,
   ShieldCheck,
   Sparkles,
@@ -21,6 +22,11 @@ import {
   isValidPhone,
   isValidPlate,
 } from "@/lib/form";
+import { COMPANY } from "@/data/company";
+import { getPageMeta } from "@/data/seo";
+import { bilFelter, sendLead } from "@/lib/lead";
+import { track } from "@/lib/tracking";
+import { usePageMeta } from "@/lib/usePageMeta";
 import { cn } from "@/lib/utils";
 
 const MAX_IMAGES = 6;
@@ -57,17 +63,45 @@ function FeltLabel({
   );
 }
 
+function SendFejl() {
+  return (
+    <p
+      role="alert"
+      className="mt-6 rounded-xl bg-brand/5 px-4 py-3 text-sm font-medium text-ink"
+    >
+      Vi kunne ikke sende dine oplysninger. Prøv igen, eller ring til os på{" "}
+      <a href={COMPANY.phone.href} className="whitespace-nowrap font-bold underline">
+        {COMPANY.phone.display}
+      </a>
+      .
+    </p>
+  );
+}
+
+function KnapIkon({ sender }: { sender: boolean }) {
+  return sender ? (
+    <Loader2 className="h-5 w-5 animate-spin" strokeWidth={2.2} />
+  ) : (
+    <ArrowRight className="h-5 w-5" strokeWidth={2.2} />
+  );
+}
+
 const inputCls =
   "w-full rounded-xl border border-black/10 bg-white px-4 py-3.5 text-ink outline-none transition focus:border-trust focus:ring-2 focus:ring-trust/20";
 
 export default function SellCar() {
   const [params] = useSearchParams();
+  const udfyldt = (useLocation().state ?? {}) as {
+    navn?: string;
+    tel?: string;
+    email?: string;
+  };
 
   // Trin 1 (påkrævet): nummerplade + kontaktoplysninger
   const [plade, setPlade] = useState(formatPlate(params.get("plade") ?? ""));
-  const [navn, setNavn] = useState(params.get("navn") ?? "");
-  const [email, setEmail] = useState(params.get("email") ?? "");
-  const [tel, setTel] = useState(params.get("tel") ?? "");
+  const [navn, setNavn] = useState(udfyldt.navn ?? "");
+  const [email, setEmail] = useState(udfyldt.email ?? "");
+  const [tel, setTel] = useState(udfyldt.tel ?? "");
 
   // Trin 2 (alt frivilligt)
   const [km, setKm] = useState("");
@@ -82,15 +116,21 @@ export default function SellCar() {
   const [drag, setDrag] = useState(false);
   const [sendt, setSendt] = useState(false);
 
+  // Samme id i begge trin, så leadsystemet opdaterer i stedet for at oprette
+  // sælgeren to gange.
+  const [leadId] = useState(() => crypto.randomUUID());
+  const [hjemmeside, setHjemmeside] = useState(""); // skjult felt mod bots
+  const [sender, setSender] = useState(false);
+  const [sendFejl, setSendFejl] = useState(false);
+  const [billederGemt, setBillederGemt] = useState(0);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Opslaget starter af sig selv, når pladen er tastet færdig. Resultatet er
   // rent additivt: formularen kan sendes, uanset hvad opslaget ender med.
   const opslag = useVehicleLookup(plade);
 
-  useEffect(() => {
-    document.title = "Sælg din bil | MinBilPris";
-  }, []);
+  usePageMeta(getPageMeta("/saelg-din-bil"));
 
   useEffect(
     () => () => {
@@ -126,10 +166,36 @@ export default function SellCar() {
     setImgNote("");
   }
 
-  // Trin 1 → 2: leadet er fanget her (nummerplade + kontakt). GHL: send
-  // oplysningerne allerede nu, så et afbrudt trin 2 ikke koster leadet.
-  function handleTrin1(e: React.FormEvent) {
+  async function send(nytTrin: 1 | 2) {
+    setSender(true);
+    setSendFejl(false);
+    const resultat = await sendLead(
+      {
+        leadId,
+        trin: nytTrin,
+        nummerplade: plade,
+        navn,
+        email,
+        telefon: tel,
+        km,
+        hvornaar,
+        stand,
+        pris,
+        bil: bilFelter(opslag, plade),
+        hjemmeside,
+      },
+      nytTrin === 2 ? billeder.map((b) => b.file) : [],
+    );
+    setSender(false);
+    if (!resultat.ok) setSendFejl(true);
+    return resultat;
+  }
+
+  // Trin 1 → 2: leadet sendes allerede her (nummerplade + kontakt), så et
+  // afbrudt trin 2 ikke koster leadet.
+  async function handleTrin1(e: React.FormEvent) {
     e.preventDefault();
+    if (sender) return;
     const fejl: Record<string, string> = {};
     if (!isValidPlate(plade))
       fejl.plade = "Indtast en gyldig dansk nummerplade, fx AB 12 345.";
@@ -140,15 +206,21 @@ export default function SellCar() {
     setErrors(fejl);
     if (Object.keys(fejl).length > 0) return;
 
-    // GHL: opret/opdatér lead med plade, navn, email, telefon.
+    const resultat = await send(1);
+    if (!resultat.ok) return;
+    track("lead_sendt");
     setTrin(2);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   // Trin 2: alt er frivilligt — kan sendes tomt.
-  function handleTrin2(e: React.FormEvent) {
+  async function handleTrin2(e: React.FormEvent) {
     e.preventDefault();
-    // GHL: berig samme lead med km, tidshorisont, stand, billeder og pris.
+    if (sender) return;
+    const resultat = await send(2);
+    if (!resultat.ok) return;
+    track("lead_beriget");
+    setBillederGemt(resultat.billederGemt);
     setSendt(true);
     window.scrollTo({ top: 0 });
   }
@@ -167,9 +239,29 @@ export default function SellCar() {
             <p className="mt-3 text-ink/70">
               Vi har modtaget oplysningerne om{" "}
               <strong className="text-ink">{plade}</strong>
-              {billeder.length > 0 && <> og dine {billeder.length} billeder</>}.
-              Nu sker der følgende:
+              {billederGemt > 0 && (
+                <>
+                  {" "}
+                  og {billederGemt === 1 ? "dit billede" : `dine ${billederGemt} billeder`}
+                </>
+              )}
+              . Nu sker der følgende:
             </p>
+            {billederGemt < billeder.length && (
+              <p className="mt-3 rounded-xl bg-brand/5 px-4 py-3 text-sm text-ink/75">
+                {billederGemt === 0
+                  ? "Billederne kom ikke med."
+                  : `${billeder.length - billederGemt} af billederne kom ikke med.`}{" "}
+                Send dem gerne til{" "}
+                <a
+                  href={`mailto:${COMPANY.email}`}
+                  className="font-semibold text-ink underline"
+                >
+                  {COMPANY.email}
+                </a>
+                .
+              </p>
+            )}
             <ol className="mx-auto mt-6 max-w-sm space-y-3 text-left">
               {[
                 "Vi gennemgår bilens oplysninger og markedet",
@@ -359,16 +451,36 @@ export default function SellCar() {
                 </div>
               </div>
 
+              {/* Usynligt for mennesker og skærmlæsere. Simple bots udfylder
+                  det, og så mærkes leadet som mulig spam. */}
+              <div className="absolute -left-[9999px]" aria-hidden="true">
+                <label htmlFor="hjemmeside">Lad feltet stå tomt</label>
+                <input
+                  id="hjemmeside"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={hjemmeside}
+                  onChange={(e) => setHjemmeside(e.target.value)}
+                />
+              </div>
+
+              {sendFejl && <SendFejl />}
               <button
                 type="submit"
-                className="btn-cta mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-7 py-4 text-lg font-bold text-white shadow-soft sm:w-auto"
+                disabled={sender}
+                className="btn-cta mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-7 py-4 text-lg font-bold text-white shadow-soft disabled:opacity-70 sm:w-auto"
               >
-                Fortsæt
-                <ArrowRight className="h-5 w-5" strokeWidth={2.2} />
+                {sender ? "Sender …" : "Fortsæt"}
+                <KnapIkon sender={sender} />
               </button>
               <p className="mt-3 text-sm text-ink/50">
-                Ved at fortsætte accepterer du, at vi kontakter dig om dit
-                tilbud. Helt uforpligtende.
+                Når du fortsætter, sender du dine oplysninger til os, så vi kan
+                kontakte dig om et tilbud. Helt uforpligtende. Læs vores{" "}
+                <Link to="/privatlivspolitik" className="underline hover:text-ink">
+                  privatlivspolitik
+                </Link>
+                .
               </p>
             </form>
           ) : (
@@ -389,7 +501,11 @@ export default function SellCar() {
                 </span>
                 <button
                   type="button"
-                  onClick={() => setTrin(1)}
+                  onClick={() => {
+                    setSendFejl(false);
+                    setTrin(1);
+                  }}
+                  disabled={sender}
                   className="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-ink/55 transition-colors hover:text-ink"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" /> Ret
@@ -550,16 +666,19 @@ export default function SellCar() {
                 </div>
               </div>
 
+              {sendFejl && <SendFejl />}
               <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <button
                   type="submit"
-                  className="btn-cta inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-7 py-4 text-lg font-bold text-white shadow-soft"
+                  disabled={sender}
+                  className="btn-cta inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-7 py-4 text-lg font-bold text-white shadow-soft disabled:opacity-70"
                 >
-                  Send og få dit tilbud
-                  <ArrowRight className="h-5 w-5" strokeWidth={2.2} />
+                  {sender ? "Sender …" : "Send og få dit tilbud"}
+                  <KnapIkon sender={sender} />
                 </button>
                 <button
                   type="submit"
+                  disabled={sender}
                   className="rounded-xl px-4 py-3 font-semibold text-ink/55 transition-colors hover:text-ink"
                 >
                   Spring over, ring mig bare op
@@ -607,7 +726,7 @@ export default function SellCar() {
             >
               <div className="flex items-center gap-3">
                 <img
-                  src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80"
+                  src="/billeder/personer/sofie.webp"
                   alt="Sofie Hansen, bilkonsulent"
                   loading="lazy"
                   decoding="async"
@@ -625,13 +744,13 @@ export default function SellCar() {
                 </div>
               </div>
               <a
-                href="tel:+4570605040"
+                href={COMPANY.phone.href}
                 className="mt-4 flex items-center gap-2 text-2xl font-extrabold tracking-tight transition-colors hover:text-brand"
               >
-                <Phone className="h-5 w-5" /> 70 60 50 40
+                <Phone className="h-5 w-5" /> {COMPANY.phone.display}
               </a>
               <p className="mt-1.5 text-sm text-white/60">
-                Hverdage 8–20 · weekend 10–16
+                {COMPANY.hours}
               </p>
             </div>
 

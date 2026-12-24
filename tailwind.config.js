@@ -53,7 +53,7 @@ export default {
         tp: "#00B67A",
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+        sans: ['"Plus Jakarta Sans Variable"', "system-ui", "sans-serif"],
       },
       boxShadow: {
         soft: "0 10px 40px -12px rgba(11,11,12,0.18)",

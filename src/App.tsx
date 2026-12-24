@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { Header } from "@/components/sections/Header";
@@ -9,10 +9,23 @@ import Home from "@/pages/Home";
 import Blog from "@/pages/Blog";
 import BlogPost from "@/pages/BlogPost";
 import SellCar from "@/pages/SellCar";
+import Contact from "@/pages/Contact";
+import PrivacyPolicy from "@/pages/PrivacyPolicy";
+import CookiePolicy from "@/pages/CookiePolicy";
+import { CookieConsent } from "@/components/CookieConsent";
+import { TRACKING_ENABLED, laesSamtykke, startSporing } from "@/lib/tracking";
 
 export default function App() {
   const { pathname, hash } = useLocation();
   const [unlocked, unlock] = usePreviewAccess();
+  const [visCookies, setVisCookies] = useState(
+    () => TRACKING_ENABLED && laesSamtykke() === null,
+  );
+
+  // Er der sagt ja ved et tidligere besøg, starter sporingen med det samme.
+  useEffect(() => {
+    if (unlocked) startSporing(laesSamtykke());
+  }, [unlocked]);
 
   // Ved sideskift: scroll til top (medmindre der navigeres til et anker).
   useEffect(() => {
@@ -57,10 +70,14 @@ export default function App() {
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/saelg-din-bil" element={<SellCar />} />
+          <Route path="/kontakt" element={<Contact />} />
+          <Route path="/privatlivspolitik" element={<PrivacyPolicy />} />
+          <Route path="/cookiepolitik" element={<CookiePolicy />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      <Footer />
+      <Footer onCookies={() => setVisCookies(true)} />
+      {visCookies && <CookieConsent onClose={() => setVisCookies(false)} />}
     </>
   );
 }

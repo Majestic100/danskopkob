@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Car, Truck, type LucideIcon } from "lucide-react";
 
-// Billede med fallback-kæde: fejler ét link (404/fjernet på Unsplash),
+// Billede med fallback-kæde: fejler ét link (404/fjernet fil),
 // prøves det næste automatisk — så der aldrig vises et brækket ikon.
 function FallbackImg({
   sources,
@@ -45,8 +45,8 @@ const TYPES: CarType[] = [
     Icon: Car,
     accent: "brand",
     sources: [
-      "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=900&q=80",
+      "/billeder/personbil.webp",
+      "/billeder/blog-salg.webp",
     ],
   },
   {
@@ -58,9 +58,8 @@ const TYPES: CarType[] = [
     accent: "trust",
     // SWAP: læg evt. jeres eget varebil-foto forrest her.
     sources: [
-      "https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1532941433101-b8d5e5178d3c?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&w=900&q=80",
+      "/billeder/varebil.webp",
+      "/billeder/hero.webp",
     ],
   },
 ];

@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-
 import { Hero } from "@/components/sections/Hero";
 import { UspBar } from "@/components/sections/UspBar";
 import { HowItWorks } from "@/components/sections/HowItWorks";
@@ -16,12 +14,11 @@ import { Faq } from "@/components/sections/Faq";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { MobileCtaBar } from "@/components/MobileCtaBar";
 import { SocialProofToasts } from "@/components/SocialProofToasts";
+import { getPageMeta } from "@/data/seo";
+import { usePageMeta } from "@/lib/usePageMeta";
 
 export default function Home() {
-  useEffect(() => {
-    document.title =
-      "MinBilPris | Sælg din bil og tjen mere fordi vi eksporterer";
-  }, []);
+  usePageMeta(getPageMeta("/"));
 
   return (
     <>

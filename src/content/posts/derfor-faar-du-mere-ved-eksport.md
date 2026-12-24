@@ -3,7 +3,7 @@ title: Derfor får du ofte en højere pris, når din bil eksporteres
 description: Registreringsafgift, efterspørgsel og færre mellemled. Her er forklaringen på, hvorfor en udenlandsk køber kan betale mere for din bil end en dansk.
 date: 2026-06-28
 category: Eksport
-image: https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1600&q=80
+image: /billeder/blog-eksport.webp
 author: MinBilPris
 ---
 

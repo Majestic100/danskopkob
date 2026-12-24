@@ -13,6 +13,9 @@ interface ImportMetaEnv {
    * serveren.
    */
   readonly VITE_API_BASE_URL?: string;
+
+  /** Google Tag Manager, fx GTM-ABC1234. Tom = ingen sporing og intet banner. */
+  readonly VITE_GTM_ID?: string;
 }
 
 interface ImportMeta {

@@ -12,7 +12,7 @@ const VIDEOS = [
     theme: "Hvor hurtigt det gik",
     headline: "Solgt og betalt på 26 timer",
     photo:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=80",
+      "/billeder/personer/jakob.webp",
     quote:
       "Jeg udfyldte formularen tirsdag formiddag. Onsdag stod pengene på kontoen, før de kørte med bilen.",
   },
@@ -23,7 +23,7 @@ const VIDEOS = [
     theme: "Hvor meget mere hun fik",
     headline: "18.500 kr mere end forhandleren",
     photo:
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=700&q=80",
+      "/billeder/personer/mette.webp",
     quote:
       "Jeg havde et bud fra min lokale forhandler. Tilbuddet her lå 18.500 kr højere for præcis samme bil.",
   },
@@ -34,7 +34,7 @@ const VIDEOS = [
     theme: "Hvor nemt det var",
     headline: "Jeg skulle ikke gøre noget selv",
     photo:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=700&q=80",
+      "/billeder/personer/anders.webp",
     quote:
       "Jeg slap for annoncer og fremvisninger. De klarede afmelding og papirer og hentede bilen hjemme hos mig.",
   },

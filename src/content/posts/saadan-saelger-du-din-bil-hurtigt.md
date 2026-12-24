@@ -3,7 +3,7 @@ title: Sådan sælger du din bil hurtigt uden at gå på kompromis med prisen
 description: Privat salg, forhandler eller opkøber? Vi gennemgår de tre veje, hvad de koster dig i tid og penge, og hvornår hver især giver mening.
 date: 2026-07-07
 category: Guides
-image: https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1600&q=80
+image: /billeder/blog-salg.webp
 author: MinBilPris
 ---
 

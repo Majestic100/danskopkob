@@ -11,18 +11,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { API_BASE } from "@/lib/api";
 import { isLookupable, normalizePlate } from "@/lib/plate";
 
 const DEBOUNCE_MS = 500;
 /** Klienten giver op før serverens egen grænse, så UI'et ikke hænger. */
 const CLIENT_TIMEOUT_MS = 12_000;
-
-/**
- * Tom betyder samme domæne som sitet (Vercel). Sættes til en fuld adresse,
- * hvis serverlaget ligger for sig, fx en Cloudflare Worker på
- * api.minbilpris.dk. Se src/vite-env.d.ts.
- */
-const API_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ?? "";
 
 /** Spejler VehicleSummary i src/server/motorapi/fieldMap.ts. */
 export interface VehicleSummary {
