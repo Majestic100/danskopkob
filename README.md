@@ -11,12 +11,61 @@ npm run build      # typecheck + produktionsbuild
 npm test           # kør testene
 ```
 
+## Før lancering
+
+Siden ligger bag en adgangskode, til punkterne her er klaret.
+
+1. Udfyld `src/data/company.ts` (firmanavn, CVR, adresse, opbevaringsperiode,
+   leadsystem). Buildet skriver, hvad der mangler.
+2. Sæt leads op, se [Salgsformularen](#salgsformularen), og send en testhenvendelse.
+3. Udskift eksempelindholdet: anmeldelser, videoer, medarbejdere, popups, tal og
+   bil-cases. De fleste steder er markeret med `SWAP` i koden.
+4. Få privatlivs- og cookiepolitik godkendt, og fjern `draft` på de to sider.
+5. Fjern låsen: `PreviewGate` i `src/App.tsx`, `noindex` i `index.html` og
+   `Disallow` i `public/robots.txt`. Indsend `sitemap.xml` i Google Search Console.
+
+En ny side skal både have en `<Route>` i `src/App.tsx` og en linje i
+`src/data/seo.ts`. Buildet laver en HTML-fil pr. side, så serveren svarer 200 og
+ikke 404. Blogindlæg kommer med af sig selv.
+
+## Salgsformularen
+
+Formularen på `/saelg-din-bil` sendes til workeren (`POST /api/lead`), som sender
+den videre som JSON til en webhook. Det kan være en Inbound Webhook i GHL, et
+scenarie i Make eller noget tredje. **Uden webhook viser formularen en fejl med
+telefonnummeret**, så ingen tror, at de har sendt noget, der ikke kom frem.
+
+1. Opret webhooken i leadsystemet, og kopiér adressen.
+2. Læg adressen ind som hemmeligheden `LEAD_WEBHOOK_URL`, på samme måde som
+   `MOTORAPI_TOKEN` i afsnittet om Cloudflare Workers herunder. Den er hemmelig,
+   fordi alle, der kender den, kan sende falske leads.
+3. Opret en R2-bucket til billederne med navnet `minbilpris-billeder`, og fjern
+   udkommenteringen af `r2_buckets` i `wrangler.toml`. Springes det over, kommer
+   leads frem uden billeder. Sæt også en sletteregel på bucket'en, der passer med
+   privatlivspolitikken.
+4. Deploy workeren igen.
+
+Formularen sendes to gange med samme `leadId`: `trin: 1` med kontaktoplysninger
+og `trin: 2` med resten. **Modtageren skal opdatere på `leadId`** (eller telefon
+og email), ellers bliver hver sælger oprettet to gange.
+
+Felter: `leadId`, `trin`, `navn`, `email`, `telefon` (som `+45…`), `nummerplade`,
+`km`, `hvornaar`, `stand`, `forventet_pris`, `bil_*` fra opslaget, `kilde_*`
+(landingsside, UTM, `gclid`, `fbclid`), `billeder` (ét link pr. linje),
+`billeder_antal`, `billeder_mistet`, `mulig_spam` og `sendt`.
+
+## Sporing og cookies
+
+Slået fra, til GitHub-variablen `VITE_GTM_ID` er sat. Så vises et cookiebanner,
+og Google Tag Manager hentes først efter et ja. Hændelserne `lead_sendt` (trin 1)
+og `lead_beriget` (trin 2) kan bruges som konverteringer. Skriv de konkrete
+cookies ind i `src/pages/CookiePolicy.tsx`, når tags er valgt.
+
 ## MotorAPI: nummerplade-opslag
 
 Når en bruger taster sin nummerplade på `/saelg-din-bil`, slås bilen op hos
 [MotorAPI](https://motorapi.dk), og mærke, model, variant, årgang, brændstof og
-farve vises i et kort under feltet. Data følger med som skjulte felter, når
-formularen sendes.
+farve vises i et kort under feltet. Data følger med, når formularen sendes.
 
 Opslaget er additivt. Fejler det, hvad enten det skyldes timeout, opbrugt kvote
 eller at serverlaget slet ikke er deployet, vises en neutral besked, og
@@ -94,6 +143,8 @@ til `ALLOWED_ORIGINS` i `worker/index.ts`, så browseren har lov at kalde det.
 #### Vercel
 
 Hele sitet flytter, og `/api/*` ligger så samme sted. `vercel.json` er sat op.
+**Kun nummerplade-opslaget har en Vercel-adapter.** Salgsformularen kræver
+workeren, til der er lavet en `api/lead.ts`.
 
 ```bash
 npx vercel link
@@ -115,6 +166,8 @@ Kopiér `.env.example` til `.env` og udfyld. `.env` er git-ignoreret.
 | `MOTORAPI_TOKEN` | ja | Sendes som `X-AUTH-TOKEN`. Kun serverside. |
 | `MOTORAPI_BASE_URL` | nej | Standard `https://v1.motorapi.dk`. |
 | `MOTORAPI_QUOTA_RESERVE` | nej | Antal kald der holdes i reserve. Standard 5. |
+| `LEAD_WEBHOOK_URL` | ja | Hvor leads sendes hen. Kun serverside. |
+| `VITE_GTM_ID` | nej | Google Tag Manager. Tom = ingen sporing. |
 | `VITE_API_BASE_URL` | nej | Hvor serverlaget ligger, set fra browseren. Tom = samme domæne. |
 
 `MOTORAPI_TOKEN` er en hemmelighed og sættes i produktion i hostingens miljø,
@@ -123,8 +176,9 @@ der bages ind i klient-bundlen — der må kun stå adresser, aldrig noget hemme
 
 ### Sådan er kvoten beskyttet
 
-MotorAPI har en dagskvote, og hvert kald koster. Fire ting holder forbruget nede:
+MotorAPI har en dagskvote, og hvert kald koster. Fem ting holder forbruget nede:
 
+- Hver IP-adresse kan højst slå 6 plader op i minuttet (`ratelimits` i `wrangler.toml`).
 - Ugyldigt input afvises lokalt i både browser og server, så `AB1` aldrig sendes.
 - Browseren venter 500 ms efter sidste tastetryk og slår kun op ved et gyldigt mønster.
 - Svar caches i 24 timer serverside, og samtidige kald på samme plade deler ét request.

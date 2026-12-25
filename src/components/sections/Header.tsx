@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Phone, Menu, X } from "lucide-react";
+import { COMPANY } from "@/data/company";
 import { cn } from "@/lib/utils";
 
 const BASE = import.meta.env.BASE_URL;
@@ -89,10 +90,10 @@ export function Header() {
           {/* Handlinger */}
           <div className="flex items-center gap-2 sm:gap-4">
             <a
-              href="tel:+4570605040"
+              href={COMPANY.phone.href}
               className="hidden items-center gap-2 text-sm font-semibold text-ink transition-colors hover:text-brand md:flex"
             >
-              <Phone className="h-4 w-4" /> 70 60 50 40
+              <Phone className="h-4 w-4" /> {COMPANY.phone.display}
             </a>
             <Link
               to="/saelg-din-bil"
@@ -136,11 +137,11 @@ export function Header() {
             />
           ))}
           <a
-            href="tel:+4570605040"
+            href={COMPANY.phone.href}
             onClick={() => setOpen(false)}
             className="flex items-center gap-2 rounded-lg px-3 py-3 text-base font-semibold text-ink hover:bg-offwhite"
           >
-            <Phone className="h-4 w-4" /> 70 60 50 40
+            <Phone className="h-4 w-4" /> {COMPANY.phone.display}
           </a>
           <Link
             to="/saelg-din-bil"

@@ -1,6 +1,7 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Clock } from "lucide-react";
+import { getPageMeta } from "@/data/seo";
+import { usePageMeta } from "@/lib/usePageMeta";
 import { POSTS, formatDate, type Post } from "@/lib/posts";
 
 function CategoryChip({ category }: { category: string }) {
@@ -93,9 +94,7 @@ function PostCard({ post, delay }: { post: Post; delay: number }) {
 }
 
 export default function Blog() {
-  useEffect(() => {
-    document.title = "Blog | MinBilPris";
-  }, []);
+  usePageMeta(getPageMeta("/blog"));
 
   const [featured, ...rest] = POSTS;
 

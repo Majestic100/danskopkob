@@ -25,7 +25,7 @@ const STEPS: Step[] = [
     n: "02",
     ChipIcon: Clock,
     title: "Få et tilbud",
-    desc: "Vi vurderer bilen og ringer dig op med et konkret tilbud, typisk inden for få timer.",
+    desc: "Vi vurderer bilen og ringer dig op med et konkret tilbud, inden for 24 timer.",
     chip: "Kl. 11:02 · tilbud",
     chipValue: "131.000 kr",
   },

@@ -50,6 +50,10 @@ jobs:
           # Det er en adresse, ikke en hemmelighed, så den må gerne stå her.
           # Selve MOTORAPI_TOKEN ligger hos Cloudflare og rører aldrig sitet.
           VITE_API_BASE_URL: https://minbilpris-api.sinan1.workers.dev
+          # Google Tag Manager. Sættes som variabel i GitHub under Settings,
+          # Secrets and variables, Actions, Variables. Uden den er der ingen
+          # sporing og intet cookiebanner.
+          VITE_GTM_ID: ${{ vars.VITE_GTM_ID }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

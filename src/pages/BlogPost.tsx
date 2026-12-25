@@ -1,15 +1,14 @@
-import { useEffect } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
+import { postMeta } from "@/data/seo";
+import { usePageMeta } from "@/lib/usePageMeta";
 import { POSTS, formatDate, getPost } from "@/lib/posts";
 
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>();
   const post = slug ? getPost(slug) : undefined;
 
-  useEffect(() => {
-    if (post) document.title = `${post.title} | MinBilPris`;
-  }, [post]);
+  usePageMeta(post && postMeta(post.slug, post.title, post.description));
 
   if (!post) return <Navigate to="/blog" replace />;
 

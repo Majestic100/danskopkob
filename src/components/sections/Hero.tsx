@@ -22,7 +22,7 @@ export function Hero() {
       <section className="relative overflow-hidden bg-[#c9d6e2]">
         {/* Fuldt baggrundsbillede: lyst dagslys — bil på åben vej */}
         <img
-          src="https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&w=2000&q=80"
+          src="/billeder/hero.webp"
           alt="Kørende bil på landevej i dagslys"
           fetchPriority="high"
           decoding="async"

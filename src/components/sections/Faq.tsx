@@ -8,7 +8,7 @@ const FAQS = [
   },
   {
     q: "Hvor hurtigt får jeg et tilbud?",
-    a: "Som regel inden for få timer på hverdage.",
+    a: "Inden for 24 timer.",
   },
   {
     q: "Koster afhentning noget?",

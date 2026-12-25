@@ -31,9 +31,10 @@ interface LeadFormProps {
   variant: "hero" | "cta";
 }
 
-// Alle indgange fører til salgsformularen på /saelg-din-bil — det man
-// allerede har tastet (plade, navn, telefon, email) sendes med som
-// query-params og prefilles dér.
+// Alle indgange fører til salgsformularen på /saelg-din-bil, hvor det, man
+// allerede har tastet, er udfyldt. Pladen står i adressen. Navn, telefon og
+// email sendes i history-state, så personoplysninger ikke havner i adresser,
+// serverlogs eller statistik.
 export function LeadForm({ variant }: LeadFormProps) {
   const navigate = useNavigate();
   const [plate, setPlate] = useState("");
@@ -59,10 +60,9 @@ export function LeadForm({ variant }: LeadFormProps) {
     }
 
     const params = new URLSearchParams({ plade: plate.replace(/\s/g, "") });
-    if (name.trim()) params.set("navn", name.trim());
-    if (tel.trim()) params.set("tel", tel.trim());
-    if (email.trim()) params.set("email", email.trim());
-    navigate(`/saelg-din-bil?${params.toString()}`);
+    navigate(`/saelg-din-bil?${params.toString()}`, {
+      state: { navn: name.trim(), tel: tel.trim(), email: email.trim() },
+    });
   };
 
   const plateInput = (

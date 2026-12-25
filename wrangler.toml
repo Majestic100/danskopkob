@@ -6,9 +6,10 @@
 # Deploy:
 #   npx wrangler login
 #   npx wrangler secret put MOTORAPI_TOKEN    # indsæt tokenet, når den spørger
+#   npx wrangler secret put LEAD_WEBHOOK_URL  # adressen, leads sendes til
 #   npx wrangler deploy
 #
-# Tokenet sættes som secret og står derfor bevidst ikke i denne fil. Alt her
+# Begge sættes som secrets og står derfor bevidst ikke i denne fil. Alt her
 # ender i git.
 
 name = "minbilpris-api"
@@ -27,6 +28,26 @@ compatibility_date = "2025-01-01"
 # Ikke-hemmelige indstillinger. Tokenet hører til under `wrangler secret`.
 MOTORAPI_BASE_URL = "https://v1.motorapi.dk"
 MOTORAPI_QUOTA_RESERVE = "5"
+
+# Antal kald pr. IP-adresse pr. minut. En sælger slår én eller to plader op.
+# Grænsen dæmper misbrug af MotorAPI-kvoten, men stopper ikke en bot med mange
+# IP-adresser. namespace_id skal blot være unikt inden for kontoen.
+[[ratelimits]]
+name = "OPSLAG_LIMITER"
+namespace_id = "2601"
+simple = { limit = 6, period = 60 }
+
+[[ratelimits]]
+name = "LEAD_LIMITER"
+namespace_id = "2602"
+simple = { limit = 8, period = 60 }
+
+# Billeder fra salgsformularen. Opret bucket'en først, ellers fejler deploy, og
+# fjern så udkommenteringen. Uden den når leads frem uden billeder.
+#   npx wrangler r2 bucket create minbilpris-billeder
+# [[r2_buckets]]
+# binding = "BILLEDER"
+# bucket_name = "minbilpris-billeder"
 
 [observability]
 enabled = true

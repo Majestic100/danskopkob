@@ -12,8 +12,7 @@
 // "Henter…" dukker op, og én gang når den bliver til den færdige bil. Selve
 // udfoldningen ligger i .bil-kort i index.css.
 //
-// De skjulte felter sender de hentede data med ved submit, sammen med
-// nummerpladen og et tidsstempel for hvornår data blev hentet.
+// Kortet er kun til visning. De hentede data sendes med leadet i lib/lead.ts.
 
 import { Info, Loader2 } from "lucide-react";
 
@@ -155,30 +154,6 @@ function Indhold({ state }: VehicleCardProps) {
           </span>
         </p>
       )}
-
-      {/* Følger med ved submit, så oplysningerne når frem sammen med leadet. */}
-      <input type="hidden" name="bil_maerke" value={brand ?? ""} />
-      <input type="hidden" name="bil_model" value={model ?? ""} />
-      <input type="hidden" name="bil_variant" value={variant ?? ""} />
-      <input type="hidden" name="bil_aargang" value={year ?? ""} />
-      <input type="hidden" name="bil_braendstof" value={fuel ?? ""} />
-      <input type="hidden" name="bil_farve" value={colour ?? ""} />
-      <input type="hidden" name="bil_nummerplade" value={state.plate ?? ""} />
-      <input type="hidden" name="bil_hentet" value={state.fetchedAt ?? ""} />
-      <input type="hidden" name="bil_vin" value={state.vehicle.vin ?? ""} />
-      <input type="hidden" name="bil_status" value={state.vehicle.status ?? ""} />
-      <input
-        type="hidden"
-        name="bil_foerste_reg"
-        value={state.vehicle.firstRegistration ?? ""}
-      />
-      <input type="hidden" name="bil_km_ved_syn" value={mileage ?? ""} />
-      <input type="hidden" name="bil_km_syn_dato" value={mileageDate ?? ""} />
-      <input type="hidden" name="bil_hk" value={hp ?? ""} />
-      <input type="hidden" name="bil_motor_liter" value={litres ?? ""} />
-      <input type="hidden" name="bil_koeretoejstype" value={state.vehicle.type ?? ""} />
-      <input type="hidden" name="bil_naeste_syn" value={nextInspection ?? ""} />
-      <input type="hidden" name="bil_leasing" value={isLeasing ? "ja" : "nej"} />
     </div>
   );
 }
