@@ -29,8 +29,9 @@ export const COMPANY: Company = {
   phone: { display: "70 60 50 40", href: "tel:+4570605040" },
   email: "kontakt@minbilpris.dk",
   hours: "Hverdage 8–20 · weekend 10–16",
-  leadRetention: null,
-  leadSystem: null,
+  // Skal passe med sletning i GHL og sletteregel på billed-bucket'en.
+  leadRetention: "op til 24 måneder efter vores seneste kontakt",
+  leadSystem: "HighLevel (GHL)",
   social: { facebook: null, instagram: null, linkedin: null },
 };
 
